@@ -1,29 +1,48 @@
+
 import streamlit as st
 import pickle
 import pandas as pd
 import requests
 import os
-
 import gdown
 
-if not os.path.exists("similarity.pkl"):
-    file_id = "1mQvrmjrXXx0K6CL45ExBYOxf0dWlDtWb"
-
-    url = f"https://drive.google.com/uc?id={file_id}"
-
-    gdown.download(
-        url,
-        "similarity.pkl",
-        quiet=False
-    )
 from dotenv import load_dotenv
+
+# Load local environment variables
 load_dotenv()
-API_KEY = os.getenv('TMDB_API_KEY')
 
+# TMDB API key: local .env or Streamlit Cloud Secrets
+API_KEY = os.getenv("TMDB_API_KEY")
 
-movie_dict=pickle.load(open("movies_dict.pkl","rb"))
-movies=pd.DataFrame(movie_dict)
-similarity=pickle.load(open('similarity.pkl','rb'))
+if not API_KEY:
+    try:
+        API_KEY = st.secrets["TMDB_API_KEY"]
+    except Exception:
+        API_KEY = None
+
+# Download similarity.pkl from Google Drive if not present
+file_id = "1mQvrmjrXXx0K6CL45ExBYOxf0dWlDtWb"
+
+if not os.path.exists("similarity.pkl"):
+    with st.spinner("Downloading recommendation data..."):
+        downloaded_file = gdown.download(
+            id=file_id,
+            output="similarity.pkl",
+            quiet=False
+        )
+
+        if not downloaded_file or not os.path.exists("similarity.pkl"):
+            st.error("Could not download similarity.pkl. Check Google Drive sharing permissions.")
+            st.stop()
+
+# Load movie data
+movie_dict = pickle.load(open("movies_dict.pkl", "rb"))
+movies = pd.DataFrame(movie_dict)
+
+similarity = pickle.load(open("similarity.pkl", "rb"))
+
+if not API_KEY:
+    st.warning("TMDB API key is missing. Movie posters may not load.")
 def fetch_poster(movie_id):
 
     url = f"https://api.themoviedb.org/3/movie/{movie_id}"
