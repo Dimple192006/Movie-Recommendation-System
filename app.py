@@ -85,29 +85,46 @@ selected_movie_name = st.selectbox(
     "Select Your Movie",
     (movies['title'].values),
 )
+#
+# if st.button("Recommend"):
+#     names,posters=recommend(selected_movie_name)
+#
+#     col1, col2, col3, col4, col5 = st.columns(5)
+#
+#     with col1:
+#         st.image(posters[0])
+#         st.caption(names[0])
+#
+#
+#     with col2:
+#         st.image(posters[1])
+#         st.caption(names[1])
+#
+#     with col3:
+#         st.image(posters[2])
+#         st.caption(names[2])
+#
+#     with col4:
+#         st.image(posters[3])
+#         st.caption(names[3])
+#
+#     with col5:
+#         st.image(posters[4])
+#         st.caption(names[4])
+
 
 if st.button("Recommend"):
-    names,posters=recommend(selected_movie_name)
 
-    col1, col2, col3, col4, col5 = st.columns(5)
+    names, posters = recommend(selected_movie_name)
 
-    with col1:
-        st.image(posters[0])
-        st.caption(names[0])
+    cols = st.columns(5)
 
+    for i in range(5):
+        with cols[i]:
 
-    with col2:
-        st.image(posters[1])
-        st.caption(names[1])
+            if posters[i] is not None:
+                st.image(posters[i])
+            else:
+                st.write("Poster not available")
 
-    with col3:
-        st.image(posters[2])
-        st.caption(names[2])
-
-    with col4:
-        st.image(posters[3])
-        st.caption(names[3])
-
-    with col5:
-        st.image(posters[4])
-        st.caption(names[4])
+            st.caption(names[i])
